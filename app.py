@@ -20,3 +20,13 @@ def price(item):
     if item not in PRICES:
         return jsonify(error="unknown item"), 404
     return jsonify(item=item, price=PRICES[item], currency="INR")
+
+@app.route("/visit")
+def visit():
+    try:
+        return jsonify(visits=get_cache().incr("visits"))
+    except redis.exceptions.RedisError:
+        return jsonify(error="cache unavailable"), 503
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
